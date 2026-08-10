@@ -1,0 +1,17 @@
+{
+  "name": "haier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Приложение записи клиентов для парикмахера",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run start:dev --workspace api",
+    "dev:web": "npm run dev --workspace web",
+    "build": "npm run build --workspace api && npm run build --workspace web",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "seed": "npm run prisma:seed --workspace api"
+  }
+}

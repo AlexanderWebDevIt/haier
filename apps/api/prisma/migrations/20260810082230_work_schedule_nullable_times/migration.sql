@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "WorkSchedule" ALTER COLUMN "startTime" DROP NOT NULL,
+ALTER COLUMN "endTime" DROP NOT NULL;

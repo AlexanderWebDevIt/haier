@@ -1,0 +1,110 @@
+// Prisma schema для Haier — запись клиентов парикмахера
+// dayOfWeek: 0 = Понедельник ... 6 = Воскресенье
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===== Мастер (единственный владелец кабинета) =====
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ===== Услуги / прайс =====
+model Service {
+  id          Int       @id @default(autoincrement())
+  name        String
+  durationMin Int
+  price       Decimal   @db.Decimal(10, 2)
+  description String?
+  color       String    @default("#7c6fde")
+  isActive    Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  bookings    Booking[]
+}
+
+// ===== График работы по дням недели =====
+model WorkSchedule {
+  id        Int      @id @default(autoincrement())
+  dayOfWeek Int // 0 = Пн ... 6 = Вс
+  startTime String? // "09:00"
+  endTime   String? // "18:00"
+  isWorking Boolean  @default(true)
+  breakStart String? // перерыв, напр. "13:00"
+  breakEnd   String?
+
+  @@unique([dayOfWeek])
+}
+
+// ===== Выходные / отпуск (переопределяет график) =====
+model TimeOff {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @db.Date
+  allDay    Boolean  @default(false)
+  startTime String?
+  endTime   String?
+  reason    String?
+
+  @@unique([date])
+}
+
+// ===== Клиенты =====
+model Client {
+  id        Int       @id @default(autoincrement())
+  name      String
+  phone     String    @unique
+  email     String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  bookings  Booking[]
+}
+
+// ===== Записи =====
+model Booking {
+  id          Int       @id @default(autoincrement())
+  clientId    Int
+  serviceId   Int
+  startAt     DateTime // UTC
+  endAt       DateTime // UTC
+  status      BookingStatus @default(PENDING)
+  price       Decimal   @db.Decimal(10, 2)
+  durationMin Int
+  notes       String?
+  cancelReason String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  client  Client  @relation(fields: [clientId], references: [id])
+  service Service @relation(fields: [serviceId], references: [id])
+
+  @@index([startAt])
+  @@index([status])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+// ===== Настройки =====
+model Setting {
+  key   String @id
+  value String
+}
