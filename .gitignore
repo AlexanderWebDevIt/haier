@@ -25,3 +25,7 @@ npm-debug.log*
 # Prisma
 apps/api/prisma/*.db
 apps/api/prisma/*.db-journal
+
+# Uploaded files (works gallery images)
+apps/api/uploads/*
+!apps/api/uploads/works/.gitkeep

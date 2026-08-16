@@ -40,6 +40,10 @@ export class CancelBookingDto {
   @IsString()
   @Matches(/^\+?[0-9\s()-]{7,18}$/, { message: 'Некорректный телефон' })
   phone!: string;
+
+  @IsOptional()
+  @IsString()
+  reason?: string;
 }
 
 export class RescheduleBookingDto extends CancelBookingDto {
@@ -55,4 +59,8 @@ export class RescheduleBookingDto extends CancelBookingDto {
 export class UpdateBookingStatusDto {
   @IsString()
   status!: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
+
+  @IsOptional()
+  @IsString()
+  reason?: string;
 }

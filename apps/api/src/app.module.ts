@@ -6,6 +6,7 @@ import { ServicesModule } from './modules/services/services.module';
 import { ScheduleModule } from './modules/schedule/schedule.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
 import { ClientsModule } from './modules/clients/clients.module';
+import { WorksModule } from './modules/works/works.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ClientsModule } from './modules/clients/clients.module';
     ScheduleModule,
     BookingsModule,
     ClientsModule,
+    WorksModule,
   ],
   controllers: [AppController],
 })

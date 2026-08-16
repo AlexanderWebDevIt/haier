@@ -21,6 +21,7 @@ export interface BookingResult {
   id: number;
   clientName: string;
   clientPhone: string;
+  serviceId: number;
   serviceName: string;
   startAt: Date;
   endAt: Date;
@@ -117,7 +118,7 @@ export class BookingsService {
 
     return this.prisma.booking.update({
       where: { id },
-      data: { status: 'CANCELLED', cancelReason: 'Отменено клиентом' },
+      data: { status: 'CANCELLED', cancelReason: dto.reason ?? 'Отменено клиентом' },
       include: { client: true, service: true },
     });
   }
@@ -180,7 +181,13 @@ export class BookingsService {
     if (!booking) throw new NotFoundException('Запись не найдена');
     return this.prisma.booking.update({
       where: { id },
-      data: { status: dto.status },
+      data: {
+        status: dto.status,
+        cancelReason:
+          dto.status === 'CANCELLED'
+            ? dto.reason ?? booking.cancelReason ?? 'Отменено администратором'
+            : booking.cancelReason,
+      },
       include: { client: true, service: true },
     });
   }
@@ -246,12 +253,13 @@ export class BookingsService {
     status: string;
     notes?: string | null;
     client: { name: string; phone: string };
-    service: { name: string };
+    service: { id: number; name: string };
   }): BookingResult {
     return {
       id: b.id,
       clientName: b.client.name,
       clientPhone: b.client.phone,
+      serviceId: b.service.id,
       serviceName: b.service.name,
       startAt: b.startAt,
       endAt: b.endAt,
